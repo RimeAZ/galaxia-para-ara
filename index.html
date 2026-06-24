@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Una galaxia para ti, Ara 🌌💖</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Dancing+Script:wght@600;700&family=Poppins:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; }
+  body { font-family:'Poppins',sans-serif; color:#fff; overflow:hidden; background:#03020c; }
+  canvas#gl { position:fixed; inset:0; display:block; touch-action:none; z-index:0; }
+
+  .nebula { position:fixed; border-radius:50%; filter:blur(80px); opacity:.5; pointer-events:none; z-index:1;
+    animation:drift 30s ease-in-out infinite alternate; }
+  .neb1 { width:60vmax; height:60vmax; top:-15vmax; left:-12vmax; background:radial-gradient(circle,#ff4fa3 0%,#7a1fbf 40%,transparent 70%); }
+  .neb2 { width:55vmax; height:55vmax; bottom:-18vmax; right:-12vmax; background:radial-gradient(circle,#4fb3ff 0%,#1f3fbf 45%,transparent 70%); animation-duration:38s; animation-delay:-8s; }
+  @keyframes drift { 0%{transform:translate(0,0) scale(1)} 50%{transform:translate(4vmax,-3vmax) scale(1.08)} 100%{transform:translate(-3vmax,4vmax) scale(.95)} }
+
+  #vignette { position:fixed; inset:0; z-index:3; pointer-events:none;
+    background:radial-gradient(ellipse at 50% 45%, transparent 42%, rgba(3,2,12,0.65) 100%); }
+
+  /* INTRO */
+  #intro { position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; gap:24px; padding:24px;
+    background:radial-gradient(ellipse at center, rgba(25,8,45,.5) 0%, rgba(3,2,12,.92) 80%); transition:opacity 1.3s ease, visibility 1.3s ease; }
+  #intro.gone { opacity:0; visibility:hidden; }
+  #intro .titulo { font-family:'Great Vibes',cursive; font-size:clamp(3.4rem,11vw,6.5rem); line-height:1;
+    background:linear-gradient(90deg,#ffd0ec,#ff7ac4 30%,#b58bff 60%,#7ad0ff); background-size:200% auto;
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 0 18px rgba(255,122,196,.55)); animation:brillo 6s linear infinite; }
+  @keyframes brillo { to{ background-position:200% center; } }
+  #intro .sub { font-family:'Dancing Script',cursive; font-size:clamp(1.3rem,4.6vw,2rem); color:#ffd9ee;
+    text-shadow:0 0 14px rgba(255,122,196,.6); max-width:480px; }
+  #intro .sub .ara { font-weight:700; color:#fff; }
+  #enc { position:relative; padding:16px 40px; border:none; font-family:'Poppins',sans-serif; font-weight:700; letter-spacing:2px;
+    font-size:1rem; text-transform:uppercase; color:#fff; border-radius:999px; cursor:pointer;
+    background:linear-gradient(135deg,#ff4f9e,#b14fff 60%,#4f8bff);
+    box-shadow:0 0 32px rgba(255,79,158,.55),0 0 70px rgba(177,79,255,.35); transition:transform .25s ease, box-shadow .25s ease; }
+  #enc:hover { transform:translateY(-2px) scale(1.04); box-shadow:0 0 48px rgba(255,79,158,.8),0 0 90px rgba(177,79,255,.55); }
+  #enc:active { transform:scale(.97); }
+  #intro .pista { font-size:.85rem; opacity:.6; letter-spacing:2px; animation:pp 2.4s ease-in-out infinite; }
+  @keyframes pp { 50%{opacity:1} }
+
+  /* UI */
+  #ui { position:fixed; inset:0; z-index:8; pointer-events:none; opacity:0; transition:opacity 1.4s ease .4s; }
+  #ui.in { opacity:1; }
+  #firma { position:absolute; top:14px; right:18px; font-family:'Dancing Script',cursive; font-size:1.2rem; color:#ffd0ec; opacity:.75; text-shadow:0 0 10px rgba(255,122,196,.5); }
+  #hint { position:absolute; bottom:13vh; left:0; right:0; text-align:center; padding:0 22px; font-family:'Cormorant Garamond',serif; font-style:italic;
+    font-size:clamp(1.05rem,4.2vw,1.3rem); color:#e7d4ee; animation:hp 2.6s ease-in-out infinite; }
+  @keyframes hp { 0%,100%{opacity:.45} 50%{opacity:.9} }
+  #read { position:absolute; bottom:5vh; left:50%; transform:translateX(-50%); pointer-events:auto;
+    font-family:'Poppins',sans-serif; font-weight:600; letter-spacing:.5px; font-size:clamp(.85rem,3.6vw,1rem); color:#fff;
+    background:linear-gradient(135deg,#ff4f9e,#b14fff); border:none; border-radius:999px; padding:14px 28px; cursor:pointer;
+    box-shadow:0 8px 30px rgba(177,79,255,.45); animation:lat 2s ease-in-out infinite; }
+  @keyframes lat { 0%,100%{transform:translateX(-50%) scale(1)} 12%{transform:translateX(-50%) scale(1.05)} 24%{transform:translateX(-50%) scale(1)} }
+  #read:active { transform:translateX(-50%) scale(.95); }
+
+  /* CARTA */
+  #carta { position:fixed; inset:0; z-index:25; pointer-events:auto; background:rgba(6,3,16,0.85);
+    backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px); display:none; align-items:flex-start; justify-content:center;
+    overflow-y:auto; padding:6vh 18px 8vh; opacity:0; transition:opacity .9s ease; }
+  #carta.on { display:flex; } #carta.in { opacity:1; }
+  #carta .hoja { max-width:540px; width:100%; background:linear-gradient(172deg,#fbf2ec,#f3e6f0 70%);
+    border:1px solid rgba(255,120,180,0.4); border-radius:16px; padding:clamp(28px,7vw,46px); color:#4a3a44;
+    box-shadow:0 24px 80px rgba(0,0,0,0.7),0 0 50px rgba(255,80,160,0.2);
+    transform:translateY(40px) scale(.97); transition:transform .9s cubic-bezier(.2,1.1,.4,1); }
+  #carta.in .hoja { transform:translateY(0) scale(1); }
+  #carta h2 { font-family:'Great Vibes',cursive; font-size:clamp(2.4rem,9vw,3.2rem); color:#c0407e; text-align:center; margin-bottom:16px; }
+  #carta p { font-family:'Cormorant Garamond',serif; font-size:clamp(1.3rem,5.2vw,1.58rem); line-height:1.6; margin-bottom:15px; }
+  #carta .oro { color:#c0407e; }
+  #carta .firma { text-align:right; font-family:'Dancing Script',cursive; font-size:clamp(1.7rem,7vw,2.2rem); color:#b0407e; margin-top:4px; }
+  #cerrar { display:block; margin:20px auto 0; font-family:'Poppins',sans-serif; font-size:.95rem; color:#c0407e;
+    background:rgba(192,64,126,0.1); border:1.5px solid rgba(192,64,126,0.4); border-radius:999px; padding:10px 24px; cursor:pointer; }
+
+  #loader { position:fixed; inset:0; z-index:40; background:#03020c; display:flex; flex-direction:column; align-items:center; justify-content:center; transition:opacity 1s ease; }
+  #loader.gone { opacity:0; pointer-events:none; }
+  #loader .spin { width:46px; height:46px; border-radius:50%; border:3px solid rgba(255,120,190,0.25); border-top-color:#ff7ac4; animation:spin 1s linear infinite; }
+  @keyframes spin { to{ transform:rotate(360deg); } }
+  #loader p { margin-top:16px; font-family:'Cormorant Garamond',serif; font-style:italic; color:#e0b9d6; font-size:1.15rem; }
+</style>
+</head>
+<body>
+  <div class="nebula neb1"></div>
+  <div class="nebula neb2"></div>
+  <canvas id="gl"></canvas>
+  <div id="vignette"></div>
+
+  <div id="ui">
+    <div id="firma">— Para ti, Ara ❤︎</div>
+    <div id="hint">Arrastra para girar la galaxia · pellizca para acercarte ✨</div>
+    <button id="read">Leer lo que escribí para ti 💌</button>
+  </div>
+
+  <div id="intro">
+    <div class="titulo">Para&nbsp;Ara</div>
+    <div class="sub">Una galaxia entera te quiere, <span class="ara">Ara</span> ✦<br>y esta noche es solo para ti.</div>
+    <button id="enc">ENCENDER LAS ESTRELLAS</button>
+    <div class="pista">★ toca el botón y entra a tu galaxia ★</div>
+  </div>
+
+  <div id="carta">
+    <div class="hoja">
+      <h2>Buenas noches, Ara 🌙</h2>
+      <p>Te hice una galaxia entera, Ara, porque ninguna cosa pequeña alcanzaba para decirte lo que provocas. Cada estrella que ves girar es <span class="oro">una vez que pensé en ti</span>, y créeme que el cielo se quedó corto.</p>
+      <p>Esta noche quiero que descanses bonito: que sueltes lo que pesó, que tu almohada te reciba con ternura y que <span class="oro">tus sueños sean tan lindos como tú</span>. No tienes que cargar con nada ahorita; el mundo puede esperar a mañana.</p>
+      <p>Y mientras te duermes, recuerda que aunque la distancia nos tenga lejos, <span class="oro">hay alguien que se queda velando tus sueños</span> y deseándote lo mejor. Te quiero, Ara, más de lo que digo.</p>
+      <p class="firma">Duerme bonito. Un abrazo del tamaño de esta galaxia 💖</p>
+      <button id="cerrar">Volver a la galaxia 🌌</button>
+    </div>
+  </div>
+
+  <div id="loader"><div class="spin"></div><p>Encendiendo tu galaxia…</p></div>
+
+<script type="importmap">
+{ "imports": { "three": "https://esm.sh/three@0.160.0" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+const canvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(innerWidth, innerHeight);
+const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0x03020c, 0.012);
+const camera = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.1, 300); camera.position.set(0,8,46);
+
+function radial(stops,size=64){ const c=document.createElement('canvas'); c.width=c.height=size; const g=c.getContext('2d');
+  const grd=g.createRadialGradient(size/2,size/2,0,size/2,size/2,size/2); stops.forEach(s=>grd.addColorStop(s[0],s[1])); g.fillStyle=grd; g.fillRect(0,0,size,size); return new THREE.CanvasTexture(c); }
+const dot = radial([[0,'rgba(255,255,255,1)'],[0.3,'rgba(255,255,255,0.8)'],[0.55,'rgba(255,255,255,0.25)'],[1,'rgba(255,255,255,0)']]);
+
+// ---------- galaxia espiral ----------
+const COUNT=16000, BR=5, RAD=15, SPIN=1.0, RND=0.55;
+const gp=new Float32Array(COUNT*3), gc=new Float32Array(COUNT*3);
+const cIn=new THREE.Color(0xffe6c0), cMid=new THREE.Color(0xff5fb0), cOut=new THREE.Color(0x6a7bff);
+for(let i=0;i<COUNT;i++){ const i3=i*3; const r=Math.pow(Math.random(),0.6)*RAD; const b=(i%BR)/BR*Math.PI*2; const sp=r*SPIN;
+  const rp=()=>Math.pow(Math.random(),3)*(Math.random()<.5?1:-1)*RND*r;
+  gp[i3]=Math.cos(b+sp)*r+rp(); gp[i3+1]=rp()*0.5; gp[i3+2]=Math.sin(b+sp)*r+rp();
+  const c=cIn.clone(); const t=r/RAD; if(t<.5)c.lerp(cMid,t/.5); else{ c.copy(cMid); c.lerp(cOut,(t-.5)/.5);} gc[i3]=c.r; gc[i3+1]=c.g; gc[i3+2]=c.b; }
+const galGeo=new THREE.BufferGeometry(); galGeo.setAttribute('position',new THREE.BufferAttribute(gp,3)); galGeo.setAttribute('color',new THREE.BufferAttribute(gc,3));
+const galaxy=new THREE.Points(galGeo,new THREE.PointsMaterial({size:0.4,map:dot,alphaMap:dot,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexColors:true}));
+scene.add(galaxy);
+const core=new THREE.Mesh(new THREE.SphereGeometry(0.6,24,24),new THREE.MeshBasicMaterial({color:0xfff0d0,transparent:true,opacity:0.9})); scene.add(core);
+
+// ---------- estrellas de fondo ----------
+const SB=2000, sb=new Float32Array(SB*3);
+for(let i=0;i<SB;i++){ const r=50+Math.random()*90, th=Math.random()*Math.PI*2, ph=Math.acos(2*Math.random()-1);
+  sb[i*3]=r*Math.sin(ph)*Math.cos(th); sb[i*3+1]=r*Math.sin(ph)*Math.sin(th); sb[i*3+2]=r*Math.cos(ph); }
+const bgGeo=new THREE.BufferGeometry(); bgGeo.setAttribute('position',new THREE.BufferAttribute(sb,3));
+const bgStars=new THREE.Points(bgGeo,new THREE.PointsMaterial({size:0.5,map:dot,alphaMap:dot,transparent:true,depthWrite:false,color:0xffe6f4,blending:THREE.AdditiveBlending})); scene.add(bgStars);
+
+// ---------- CONSTELACIÓN "ARA" ----------
+const L = {
+  A:[[0,1],[0.5,0],[1,1],[0.25,0.55],[0.75,0.55]],
+  R:[[0,1],[0,0],[0.72,0],[0.92,0.28],[0.7,0.52],[0,0.52],[0.5,0.52],[1,1]],
+};
+const conA=[[0,1],[1,2],[3,4]];
+const conR=[[0,1],[1,2],[2,3],[3,4],[4,5],[6,7]];
+const word=[['A',L.A,conA],['R',L.R,conR],['A',L.A,conA]];
+const conGroup=new THREE.Group();
+const starPos=[], linePos=[];
+let xoff=0; const LW=1.5, GAP=0.6, SC=2.6, yBase=8;
+for(const [ch,pts,con] of word){
+  const mapped=pts.map(([px,py])=>[(px*LW+xoff)*SC, (1-py)*SC, 0]);
+  for(const p of mapped) starPos.push(p[0],p[1],p[2]);
+  for(const [a,b] of con){ linePos.push(...mapped[a], ...mapped[b]); }
+  xoff += LW+GAP;
+}
+// centrar
+const totalW=(xoff-GAP)*SC; const cx=totalW/2;
+const starArr=new Float32Array(starPos.length); for(let i=0;i<starPos.length;i+=3){ starArr[i]=starPos[i]-cx; starArr[i+1]=starPos[i+1]+yBase; starArr[i+2]=starPos[i+2]; }
+const lineArr=new Float32Array(linePos.length); for(let i=0;i<linePos.length;i+=3){ lineArr[i]=linePos[i]-cx; lineArr[i+1]=linePos[i+1]+yBase; lineArr[i+2]=linePos[i+2]; }
+const cStarGeo=new THREE.BufferGeometry(); cStarGeo.setAttribute('position',new THREE.BufferAttribute(starArr,3));
+const cStars=new THREE.Points(cStarGeo,new THREE.PointsMaterial({size:0.5,map:dot,alphaMap:dot,transparent:true,depthWrite:false,color:0xfff0c0,blending:THREE.AdditiveBlending}));
+conGroup.add(cStars);
+const cLineGeo=new THREE.BufferGeometry(); cLineGeo.setAttribute('position',new THREE.BufferAttribute(lineArr,3));
+const cLines=new THREE.LineSegments(cLineGeo,new THREE.LineBasicMaterial({color:0xffd9a8,transparent:true,opacity:0.6}));
+conGroup.add(cLines);
+scene.add(conGroup);
+
+// ---------- frases flotando ----------
+function chip(text,color){ const fs=46,padX=30,padY=18; let c=document.createElement('canvas'); let g=c.getContext('2d');
+  g.font=`600 ${fs}px Poppins, sans-serif`; const tw=g.measureText(text).width; const w=Math.ceil(tw+padX*2), hh=Math.ceil(fs+padY*2);
+  c.width=w; c.height=hh; g=c.getContext('2d'); g.fillStyle='#fff'; g.shadowColor=color; g.shadowBlur=16; g.font=`600 ${fs}px Poppins, sans-serif`;
+  g.textAlign='center'; g.textBaseline='middle'; g.fillText(text,w/2,hh/2+2); const tex=new THREE.CanvasTexture(c); tex.minFilter=THREE.LinearFilter; tex.anisotropy=4; return {tex,aspect:w/hh}; }
+const PHRASES=[ ['Te quiero, Ara ❤️','#ff5f9e'],['Eres mi estrella ⭐','#ffd86b'],['Duerme bonito 🌙','#9ab4ff'],['Pienso en ti 💭','#d4a8ff'],
+  ['Mi galaxia entera 🌌','#a8c0ff'],['Brillas más que todas ✨','#ffc0e0'],['Buenas noches, rallada 💤','#b9aaff'],['Eres especial 💖','#ff8ac0'] ];
+const chips=[]; const made={};
+for(let i=0;i<34;i++){ const [t,co]=PHRASES[i%PHRASES.length]; if(!made[t]) made[t]=chip(t,co); const {tex,aspect}=made[t];
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false,opacity:0.95}));
+  let r,th,ph,x,y,z; do{ r=12+Math.random()*14; th=Math.random()*Math.PI*2; ph=Math.acos(2*Math.random()-1);
+    x=r*Math.sin(ph)*Math.cos(th); y=r*Math.sin(ph)*Math.sin(th)*0.8; z=r*Math.cos(ph); } while(Math.hypot(x,y,z)<11);
+  s.position.set(x,y,z); const scl=1.0+Math.random()*0.9; s.scale.set(scl*aspect,scl,1);
+  s.userData={baseY:y,ph:Math.random()*Math.PI*2,amp:0.2+Math.random()*0.4}; scene.add(s); chips.push(s); }
+
+// ---------- estrellas fugaces ----------
+const shooters=[];
+function shoot(){ const g=new THREE.BufferGeometry(); const s=new THREE.Vector3((Math.random()-0.5)*60,18+Math.random()*10,(Math.random()-0.5)*60);
+  const e=s.clone().add(new THREE.Vector3((Math.random()-0.5)*24,-14,(Math.random()-0.5)*24));
+  g.setAttribute('position',new THREE.BufferAttribute(new Float32Array([s.x,s.y,s.z,e.x,e.y,e.z]),3));
+  const m=new THREE.LineBasicMaterial({color:0xfff2cf,transparent:true,opacity:0}); const ln=new THREE.Line(g,m); scene.add(ln); shooters.push({ln,m,t:0});
+  setTimeout(shoot, 2200+Math.random()*3500); }
+setTimeout(shoot,1800);
+
+// ---------- controles ----------
+const view={az:0.4,el:0.16,taz:0.4,tel:0.16,dist:46,tdist:46,drag:false,px:0,py:0,moved:0,started:false};
+const ray=new THREE.Raycaster(); const ndc=new THREE.Vector2();
+const hit=new THREE.Mesh(new THREE.SphereGeometry(7,12,12),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false})); hit.position.set(0,8,0); scene.add(hit);
+function tapHit(x,y){ ndc.x=(x/innerWidth)*2-1; ndc.y=-(y/innerHeight)*2+1; ray.setFromCamera(ndc,camera); return ray.intersectObject(hit,false).length>0; }
+const onUI=(e,sel)=>e.target&&e.target.closest&&e.target.closest(sel);
+addEventListener('pointerdown',e=>{ if(!view.started||onUI(e,'#read')||onUI(e,'#carta')||onUI(e,'#intro')) return; view.drag=true; view.px=e.clientX; view.py=e.clientY; view.moved=0; });
+addEventListener('pointermove',e=>{ if(!view.drag) return; const dx=e.clientX-view.px,dy=e.clientY-view.py; view.moved+=Math.abs(dx)+Math.abs(dy);
+  view.taz-=dx*0.005; view.tel=Math.max(-0.6,Math.min(1.2,view.tel+dy*0.005)); view.px=e.clientX; view.py=e.clientY; });
+addEventListener('pointerup',e=>{ if(view.drag&&view.moved<9&&!onUI(e,'#read')&&!onUI(e,'#carta')&&tapHit(e.clientX,e.clientY)) openCarta(); view.drag=false; });
+addEventListener('wheel',e=>{ view.tdist=Math.max(16,Math.min(60,view.tdist+e.deltaY*0.02)); },{passive:true});
+let pinch=null;
+addEventListener('touchmove',e=>{ if(e.touches.length===2){ const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY); if(pinch!==null) view.tdist=Math.max(16,Math.min(60,view.tdist-(d-pinch)*0.04)); pinch=d; } },{passive:true});
+addEventListener('touchend',()=>pinch=null);
+addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); });
+
+// ---------- loop ----------
+const clock=new THREE.Clock();
+function animate(){ requestAnimationFrame(animate); const t=clock.getElapsedTime();
+  galaxy.rotation.y=t*0.04; bgStars.rotation.y=t*0.008;
+  view.az+=(view.taz-view.az)*0.07; view.el+=(view.tel-view.el)*0.07; view.dist+=(view.tdist-view.dist)*0.06;
+  const aA=view.az+(view.drag?0:t*0.025); const ce=Math.max(-0.6,Math.min(1.2,view.el));
+  camera.position.set(Math.sin(aA)*Math.cos(ce)*view.dist, Math.sin(ce)*view.dist+4, Math.cos(aA)*Math.cos(ce)*view.dist);
+  camera.lookAt(0,4,0);
+  conGroup.quaternion.copy(camera.quaternion); conGroup.position.set(0,0,0);
+  const beat=1+Math.sin(t*1.6)*0.04; cStars.material.size=0.5*beat; cLines.material.opacity=0.45+Math.sin(t*1.6)*0.2;
+  for(const s of chips) s.position.y=s.userData.baseY+Math.sin(t*0.5+s.userData.ph)*s.userData.amp;
+  for(let i=shooters.length-1;i>=0;i--){ const s=shooters[i]; s.t+=0.02; s.m.opacity=Math.sin(Math.min(s.t,1)*Math.PI)*0.9; if(s.t>=1){ scene.remove(s.ln); s.ln.geometry.dispose(); s.m.dispose(); shooters.splice(i,1); } }
+  renderer.render(scene,camera); }
+animate();
+
+setTimeout(()=>document.getElementById('loader').classList.add('gone'),500);
+
+// intro / carta
+document.getElementById('enc').addEventListener('click',()=>{ document.getElementById('intro').classList.add('gone');
+  document.getElementById('ui').classList.add('in'); view.started=true; view.tdist=30; if(navigator.vibrate) navigator.vibrate(40); });
+const carta=document.getElementById('carta');
+function openCarta(){ carta.classList.add('on'); setTimeout(()=>carta.classList.add('in'),50); if(navigator.vibrate) navigator.vibrate(40); }
+document.getElementById('read').addEventListener('click',openCarta);
+document.getElementById('cerrar').addEventListener('click',()=>{ carta.classList.remove('in'); setTimeout(()=>carta.classList.remove('on'),900); });
+</script>
+</body>
+</html>
